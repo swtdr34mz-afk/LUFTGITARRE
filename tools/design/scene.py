@@ -13,6 +13,7 @@ KX=[112+172*i for i in range(7)]; KY=(726,878); RING=(.505,.610); SKIRT=.405; CA
 STRIP=(588,640); FIELD=121.6; FX0=20.4; TOP=(14,646,1486,952); PZ=.36; SZ=.52
 PICKS=[(792,516),(912,518),(1031,515),(1150,519),(1269,516)]; PKZ=-.62; PW,PH=1.10,1.07
 STEPS=[806+21*i for i in range(32)]; STY=446; STZ=-.70; WIN=((1408,494,142,27),(1408,534,142,27)); DISP=(1350,692,222,42); LAMPS=[(1262,y) for y in (744,782,820,858)]
+GKN=[(473,627),(410,729),(337,804)]
 MINT=(.075,1.,.50); MINTD=(.004,.034,.021); CZ=-1.02
 # ---------------------------------------------------------------- materials
 def gold(name,ro=(.12,.30),worn=.55,scr=.10,h=None,k=.5,d=.02):      # plated, handled for years: paler where hands go, brown in the corners
@@ -23,8 +24,10 @@ POLE=M('pole'); POLE.set(Base_Color=POLE.mix(POLE.rng(POLE.noise(40,(1,8,1),det=
 def plastic(name,c,c2,ro=(.20,.36),coat=.35,sss=.10,k=.5,sc=3.):
     m=M(name); n=m.noise(sc,det=7,ro=.62); m.set(Base_Color=m.mix(m.rng(n,.38,.72,0,k),c,c2),Roughness=m.rng(m.noise(8,det=7),.3,.7,*ro),Subsurface_Weight=sss,Subsurface_Radius=(.05,.035,.02),Coat_Weight=coat,Coat_Roughness=.10,Normal=m.bump(m.noise(90,det=3),.035,.003)); return m
 WHITE=plastic('white',lin('cbcabd'),lin('bdbbac'),(.10,.20),.7,.04); COVER=plastic('cover',lin('dfd0b6'),lin('d0bd9c'),(.16,.30),.5,.14); COVERD=plastic('coverrim',lin('c2a87e'),lin('ad9064'),(.22,.36),.4,.12); TIP=plastic('tip',lin('dac6b0'),lin('cbb299'),(.12,.22),.6,.14)
-def knobcream(name,x,y,q):      # no knob like the other: its own yellow, grime where the fingers don't reach
+def knobcream(name,x,y,q,used=0.):      # no knob like the other: its own yellow, grime where the fingers don't reach
     m=M(name); a,b=np.array(lin('e2d7b2')),np.array(lin('cdbd8b')); c=tuple(float(v) for v in a+(b-a)*q); g=m.n('NewGeometry').outputs['Position'] if False else m.n('TexCoord').outputs['Object']; f=m.n('VectorMath',operation='MULTIPLY'); f.inputs[1].default_value=(1,1,0); m.L(g,f.inputs[0]); r=m.n('VectorMath',operation='LENGTH'); m.L(f.outputs[0],r.inputs[0]); d=m.rng(r.outputs['Value'],0,1.02); e=m.ramp(d,[(0,(.05,)*3),(.62,(.10,)*3),(.70,(.55,)*3),(.755,(1,)*3),(.80,(.5,)*3),(.88,(.12,)*3),(1,(.5,)*3)]); mv=m.n('VectorMath',operation='ADD'); mv.inputs[1].default_value=(x*7.1,y*3.3,q*9); m.L(g,mv.inputs[0]); n=m.noise(3.4,det=8,ro=.66,vec=mv.outputs[0]); w=m.op('MULTIPLY',e,m.rng(n,.40+.08*q,.68,0,.82))
+    if used:      # years of thumbs: the cream has yellowed in patches, fine scratches run one way, a nick or two
+        c=m.mix(m.rng(m.noise(1.7,det=5,ro=.6,vec=mv.outputs[0]),.46,.66,0,used),c,lin('b4975a')); c=m.mix(m.rng(m.noise(13,(1,24,1),det=3,ro=.6,vec=mv.outputs[0]),.615,.665,0,.62*used),c,lin('5f4c28')); c=m.mix(m.rng(m.noise(7.5,det=3,ro=.5,vec=mv.outputs[0]),.70,.725,0,.75*used),c,lin('4a3a1e'))
     m.set(Base_Color=m.mix(w,c,lin('6b5a33')),Roughness=m.rng(n,.3,.7,.20,.42),Subsurface_Weight=.12,Subsurface_Radius=(.05,.035,.02),Coat_Weight=.22,Coat_Roughness=.16,Normal=m.bump(m.noise(26,(1,8,1),det=5,vec=mv.outputs[0]),.05,.004)); return m
 LACK=M('lack'); LACK.set(Base_Color=(.0030,.0030,.0034),Roughness=.5,Coat_Weight=1.,Coat_Roughness=LACK.rng(LACK.noise(1.6,det=9,ro=.68),.36,.74,.012,.070),Specular_IOR_Level=.1); LACK.L(LACK.bump(LACK.noise(55,(1,1,1),det=2),.012,.004),LACK.b.inputs['Coat Normal'])
 STRG=M('string'); STRG.set(Base_Color=(.60,.59,.56),Metallic=1.,Roughness=.20)
@@ -84,10 +87,11 @@ for (tx,ty),(bx,by) in PK:
     ux,uy=tx-bx,ty-by; l=math.hypot(ux,uy); ux/=l; uy/=l
     for x,y in ((tx+ux*34,ty+uy*34),(bx-ux*34,by-uy*34)): phillips(*p2(x,y,GZ-.006),.074,GOLDW,GU)
 # ---- knobs and the switch
-def strat(x,y,z,R,m,par,flutes=66,cap=.735,hh=1.,sk=.80):      # R = the skirt
+def gknob(x,y,z,R,m,par,flutes=66,cap=.735,hh=1.,sk=.80):      # R = the skirt
     f=lambda u,h:(.020*R*(.5+.5*math.cos(2*pi*u*flutes))**.7 if .17*hh<h-z0<.40*hh else 0); z0=0.; pr=[(R*1.0,0),(R*1.02,.030*hh),(R*.99,.048*hh),(R*sk,.132*hh),(R*(sk-.035),.150*hh),(R*(sk-.045),.172*hh),(R*(cap-.015),.385*hh),(R*(cap-.045),.412*hh),(R*(cap-.11),.424*hh),(R*.40,.420*hh),(R*.02,.419*hh)]
     k=[]; [k.extend([(a[0]+(b[0]-a[0])*t/q,a[1]+(b[1]-a[1])*t/q) for t in range(q)]) for a,b in zip(pr,pr[1:]) for q in ((6 if .16*hh<a[1]<.38*hh else 1),)]; k.append(pr[-1]); return turn(k,m,x,y,z,flutes*(8 if fine else 4),par,(0,0,rnd.uniform(0,3)),f,'knob',30)
-for i,(x,y) in enumerate(((473,627),(410,729),(327,812))): a,b,_=p2(x,y); turn([(.425,.0004),(.395,.001)],VOID,a,b,GZ,64,GU); strat(a,b,GZ+.004,.390,knobcream('kg%d'%i,x/100.,y/100.,(.25,.55,.4)[i]),GU,60,.615,.92,.665)
+ONG=[]
+for i,(x,y) in enumerate(GKN): a,b,_=p2(x,y); turn([(.425,.0004),(.395,.001)],VOID,a,b,GZ,64,GU); ONG.append(gknob(a,b,GZ+.004,.390,knobcream('kg%d'%i,x/100.,y/100.,(.25,.55,.4)[i]),GU,60,.615,.92,.665))
 sheet(stadium(506,764,544,732,2.3),GZ-.004,GZ+.0014,VOID,.0004)
 for x,y in ((573,708),(481,781)): phillips(*p2(x,y,GZ-.006),.074,GOLDW,GU)
 q=SEL/4; tl=math.radians(16-32*q); a,b,_=p2(543-37*q,733+31*q); d=Vector((math.cos(math.radians(40)),math.sin(math.radians(40)),0))*math.sin(tl)+Vector((0,0,math.cos(tl))); e=d.to_track_quat('Z','Y').to_euler(); turn([(.030,-.05),(.030,.13)],STEEL,a,b,GZ,8,GU,e); turn([(.05,.115),(.098,.135),(.108,.19),(.108,.235),(.104,.245),(.105,.255),(.086,.50),(.072,.585),(.045,.620),(.01,.63)],TIP,a,b,GZ,56,GU,e)
@@ -212,13 +216,13 @@ def dial(k,px,py):
     x,y=U(px,py,PZ); e=bpy.data.objects.new('dial%d'%k,None); s.collection.objects.link(e); e.location=(x,y,PZ); a=np.linspace(0,2*pi,220,endpoint=False); q=RING[1]-.030; TG=turned('spun%d'%k,(.92,.60,.20),.20,.80,90)
     turn([(q+.052,.0004),(q+.030,.001)],VOID,0,0,0,96,e); tube(np.stack([q*np.cos(a),q*np.sin(a),np.full(220,.030)],-1),.040,BRONZE,'ringstring',True,14,e); turn([(q-.030,-.01),(q-.030,.030),(q-.040,.040),(q-.052,.040),(q-.060,.030),(SKIRT+.030,.018),(SKIRT+.020,.004),(SKIRT-.02,-.01)],TG,0,0,0,128,e,(0,0,rnd.uniform(0,6)))
     for i in range(GEMS): t=math.radians(-135+270*i/(GEMS-1)); r=(SKIRT+q-.040)/2+.012; stone(r*math.sin(t),r*math.cos(t),.030,.0290,e,None)
-    turn([(SKIRT+.012,.0004),(SKIRT-.03,.001)],VOID,0,0,.004,72,e); strat(0,0,.010,SKIRT/1.02,knobcream('kp%d'%k,k*1.7,k*.9,rnd.random()),e,72,.80,.80)
+    turn([(SKIRT+.012,.0004),(SKIRT-.03,.001)],VOID,0,0,.004,72,e); gknob(0,0,.010,SKIRT/1.02,knobcream('kp%d'%k,k*1.7,k*.9,rnd.random(),(.80,.62,.95,.70,.85,.60,.90,.72,1.,.62,.82,.66,.92,.74)[k]),e,72,.80,.80)
 for k in range(14): dial(k,KX[k%7],KY[k//7])
 window(*DISP,PZ+.01,.05)
 for x,y in LAMPS: a,b=U(x,y,PZ); stone(a,b,PZ,.062)
 # ---------------------------------------------------------------- light: a window behind on the left, the room in the lacquer
 K_=area((-9.,12.,11.),(-.5,-.2,.2),3.4,3.4,2500,(1.,.955,.89)); K2=area((-9.,12.,11.),(-.5,-.2,.2),3.4,3.4,2500,(1.,.955,.89),False); LQ=bpy.data.collections.new('lacquer'); RE=bpy.data.collections.new('rest'); [(LQ if o.name.split('.')[0] in('body','side','maple') else RE).objects.link(o) for o in s.objects if o.type=='MESH']; K_.light_linking.receiver_collection=RE; K2.light_linking.receiver_collection=LQ; area((13.,3.,9.),(2.,-1.,.3),4.,4.,420,(.55,.74,1.)); area((1.,15.5,4.6),(0,2.5,.0),21.,.45,560,(.90,.96,1.)); area((-15.5,1.5,4.2),(-7.,1.,0),.45,9.,240,(1.,.95,.88));      # two thin lights behind: the edge of the lacquer
-area((1.,-13.,8.),(0,-2.,.2),9.,2.,200,(1.,.86,.70))
+area((1.,-13.,8.),(0,-2.,.2),9.,2.,200,(1.,.86,.70)); KF=bpy.data.collections.new('knobs on the guitar'); [KF.objects.link(o) for o in ONG]; area((-5.6,-9.,6.),(-5.3,-.3,.2),2.6,1.6,95,(1.,.93,.82)).light_linking.receiver_collection=KF      # the figures are read where the cap's shadow falls: a little light from the front
 def room():
     h,w=800,1100; im=bpy.data.images.new('room',w,h,float_buffer=True); z=np.ones((h,w,4),'f4'); z[...,:3]=Q.room(w,h); im.pixels.foreach_set(z[::-1].ravel()); im.pack(); k=bpy.data.materials.new('room'); k.use_nodes=True; nt=k.node_tree; nt.nodes.clear(); n=nt.nodes.new; e=n('ShaderNodeEmission'); t=n('ShaderNodeTexImage'); t.image=im; o_=n('ShaderNodeOutputMaterial'); nt.links.new(t.outputs[0],e.inputs[0]); e.inputs[1].default_value=1.5; nt.links.new(e.outputs[0],o_.inputs[0]); me=bpy.data.meshes.new('room'); me.from_pydata([(-15,-8,17),(15,-8,17),(15,14,17),(-15,14,17)],[],[(0,1,2,3)]); u=me.uv_layers.new(); [setattr(u.data[i],'uv',v) for i,v in enumerate(((0,0),(1,0),(1,1),(0,1)))]; me.materials.append(k); q=put(me,'room'); q.visible_camera=q.visible_diffuse=q.visible_shadow=False
 room(); world((.030,.040,.050),.5)

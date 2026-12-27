@@ -5,7 +5,7 @@ import sys,os,math,re,numpy as np,cv2,OpenEXR
 from PIL import Image,ImageDraw,ImageFont
 D,OUT=sys.argv[1],sys.argv[2]; K=float(sys.argv[3]) if len(sys.argv)>3 else 2.; H_=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H_); import maps as Q; F=H_+'/fonts/'; W,H=round(1500*K),round(960*K); S=3 if K<1.5 else 2; k=S*K; os.makedirs(OUT,exist_ok=True)
 load=lambda n:OpenEXR.File(f'{D}/{n}.exr').channels()['RGBA'].pixels.astype('f4')
-src=open(H_+'/scene.py').read(); g_=lambda n:eval(re.search(r'\b'+n+r'=(\([^)]*\)|\[[^\]]*\]|[\d.]+)',src)[1]); KX=[112+172*i for i in range(7)]; KY=g_('KY'); STRIP=g_('STRIP'); FIELD,FX0,SZ,PZ,SKIRT=[g_(n) for n in('FIELD','FX0','SZ','PZ','SKIRT')]; LAMPY=(744,782,820,858)
+src=open(H_+'/scene.py').read(); g_=lambda n:eval(re.search(r'\b'+n+r'=(\([^)]*\)|\[[^\]]*\]|[\d.]+)',src)[1]); KX=[112+172*i for i in range(7)]; KY=g_('KY'); STRIP=g_('STRIP'); GKN=g_('GKN'); FIELD,FX0,SZ,PZ,SKIRT=[g_(n) for n in('FIELD','FX0','SZ','PZ','SKIRT')]; LAMPY=(744,782,820,858)
 T,DIST=math.radians(13),34.; ct,s_=math.cos(T),math.sin(T)
 def U(px,py,h=0.): a,b=(px-750)/(100*DIST),(480-py)/(100*DIST); d=(a,s_+b*ct,-ct+b*s_); t=(h-ct*DIST)/d[2]; return a*t,-s_*DIST+d[1]*t
 def P(x,y,h): v=(x,y+s_*DIST,h-ct*DIST); dep=v[1]*s_-v[2]*ct; return 750+100*DIST*x/dep,480-100*DIST*(v[1]*ct+v[2]*s_)/dep
@@ -30,7 +30,7 @@ foil,pearl,cap=new(),new(),new(); GROUPS=(('HAND',0,2,0),('GROOVE',3,4,0),('PEDA
 for t,a,b,row in GROUPS:
     x0,x1=KX[a]-60,KX[b]+60; m=(x0+x1)/2; w=put(foil,m,TIT[row],t,12.5,3.2)/2+12; d=ImageDraw.Draw(foil); [d.rectangle([p*k,(TIT[row]-.45)*k,q*k,(TIT[row]+.45)*k],fill=150) for p,q in ((x0,m-w),(m+w,x1))]
 for i,t in enumerate(NAMES): x,y=U(KX[i%7],KY[i//7],PZ); a,b=P(x,y,PZ+.010+.80*.42); put(cap,a,b,t,13.2,.35,'m',52)
-for (x,y),t in zip(((473,627),(410,729),(327,812)),('VOLUME','TONE','MUTE')): a,b=G_(x,y,.096+.386); put(cap,a,b,t,10.2,.2,'m',32)
+for (x,y),t in zip(GKN,('VOLUME','TONE','MUTE')): a,b=G_(x,y,.096+.386); put(cap,a,b,t,10.2,.2,'m',32)
 LOW=('OPEN','MUTE','HARMONIC','TREMOLO','DEAD','SLIDE','RING','STOP','DOWN','UP','KNOCK','SCRATCH'); KEYS=('C0','C#0','D0','D#0','E0','F0','F#0','G0','G#0','A0','A#0','B0')
 for i in range(12): x,_=U(FX0+FIELD*(i+.5),614,SZ); y=U(0,614,SZ)[1]; a,b=P(x,y,SZ+.007); put(pearl,a,b-5.6,LOW[i],16,.9,'m',84); put(pearl,a,b+10.4,KEYS[i],11.5,.6)
 for y,t in zip(LAMPY,('DOUBLE','SOLO','MPE','SPREAD')): put(foil,1281,y,t,16.5,1.4,'l')
@@ -71,5 +71,5 @@ constexpr At CAP[14] = %s;       /* the middle of the cap's top */
 constexpr At GKNOB[3] = %s, GCAP[3] = %s;      /* on the guitar: the skirt, the cap */
 constexpr At BLOCK[12] = %s; constexpr At PICK[5] = %s; constexpr float STEP0 = %s, STEPX = 21, STEPY = %s;
 }
-'''%(row([(KX[i%7],KY[i//7]) for i in range(14)]),row(caps),row([G_(x,y,.105) for x,y in((473,627),(410,729),(327,812))]),row([G_(x,y,.096+.386) for x,y in((473,627),(410,729),(327,812))]),row([P(U(FX0+FIELD*(i+.5),614,SZ)[0],U(0,614,SZ)[1],SZ) for i in range(12)]),row(g_('PICKS')),f2(806),f2(446)))
+'''%(row([(KX[i%7],KY[i//7]) for i in range(14)]),row(caps),row([G_(x,y,.105) for x,y inGKN]),row([G_(x,y,.096+.386) for x,y inGKN]),row([P(U(FX0+FIELD*(i+.5),614,SZ)[0],U(0,614,SZ)[1],SZ) for i in range(12)]),row(g_('PICKS')),f2(806),f2(446)))
 print({n:os.path.getsize(OUT+'/'+n)//1000 for n in sorted(os.listdir(OUT))})
