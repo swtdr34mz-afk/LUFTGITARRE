@@ -46,12 +46,10 @@ def light(yy,xx):      # what falls on it: the sign, a little window light from 
     n=np.exp(-(np.maximum(np.abs(xx-1205)-235,0)/170)**2-(np.maximum(np.abs(yy-105)-40,0)/150)**2); n2=np.exp(-((xx-1205)/520)**2-((yy-120)/420)**2); w=np.exp(-((xx-520)/520)**2-((yy+20)/420)**2); f=1-.75*Q.st(470,582,yy); return ((.62*n+.26*n2)[...,None]*np.array([.16,1.,.60])+(.070+.26*w)[...,None]*np.array([.80,.92,1.]))*f[...,None]
 def behind(i=0):
     z=np.zeros((H,W,3),'f4'); a,b=slice(round(SY0*K),round((SY0+SH)*K)),slice(round(SX0*K),W); d=cv2.resize(smoke[i],(b.stop-b.start,a.stop-a.start),interpolation=cv2.INTER_CUBIC); z[a,b]=np.clip(d,0,1.2)[...,None]*light(yy[a,b]/K,xx[a,b]/K); return z*.62
-def fourth(z,rest=None):      # the renders had three jewels: the fourth is the third again, a little lower (a render of today's scene.py has it itself)
-    y,x=np.mgrid[-24:24:1/K,-24:24:1/K].astype('f4'); d=np.hypot(y,x)[...,None]; at=lambda q,cy: q[round((cy-24)*K):round((cy-24)*K)+len(y),round((1262-24)*K):round((1262-24)*K)+x.shape[1]]; m=1-Q.st(9.2,11.8,d)
-    if rest is None: z=z.copy(); t=at(z,858); t[:]=t*(1-m)+at(z,820)*m; return z
-    z=z.copy(); src=at(z,820)-at(rest,820); base=at(rest,858); t=at(z,858); t[:]=t*(1-m)+(base+src)*m+np.maximum(src,0)*(1-m)*(1-Q.st(14,23,d)); return z
+def calm(z,x0=841,y0=100,x1=892,y1=112):      # a stray reflex on the horn: the lacquer above and below it goes on
+    a,b,c,d=(round(v*K) for v in(y0,y1,x0,x1)); t=np.linspace(0,1,b-a,dtype='f4')[:,None,None]; up,lo=z[a-int(2*K):a,c:d].mean(0)[None],z[b:b+int(2*K),c:d].mean(0)[None]; z=z.copy(); z[a:b,c:d]=up*(1-t)+lo*t; return z
 def picture(n,lit):
-    q=load(n); z,a=q[...,:3],np.clip(q[...,3:],0,1); z=fourth(z,fourth(load('dark')[...,:3]) if lit else None); z=write(z,lit); return z,a
+    q=load(n); z,a=calm(q[...,:3]),np.clip(q[...,3:],0,1); z=write(z,lit); return z,a
 z,a=picture('dark',False); bl=bloom(z); full=show(z+behind(0)*(1-a),bl,vig)+grain; bare=show(z,bl,vig)+grain; save(full,'whole.jpg'); save(bare,'panel.jpg'); g=1-a[...,0]; g[round(SH*K):]=0; save(g[:round(SH*K)],'ground.png')
 l,_=picture('lit',True); save(show(l,bloom(l),vig)+grain,'lit.jpg')
 n=len(smoke); at=np.zeros((8*291,12*530),'f4')
@@ -71,5 +69,5 @@ constexpr At CAP[14] = %s;       /* the middle of the cap's top */
 constexpr At GKNOB[3] = %s, GCAP[3] = %s;      /* on the guitar: the skirt, the cap */
 constexpr At BLOCK[12] = %s; constexpr At PICK[5] = %s; constexpr float STEP0 = %s, STEPX = 21, STEPY = %s;
 }
-'''%(row([(KX[i%7],KY[i//7]) for i in range(14)]),row(caps),row([G_(x,y,.105) for x,y inGKN]),row([G_(x,y,.096+.386) for x,y inGKN]),row([P(U(FX0+FIELD*(i+.5),614,SZ)[0],U(0,614,SZ)[1],SZ) for i in range(12)]),row(g_('PICKS')),f2(806),f2(446)))
+'''%(row([(KX[i%7],KY[i//7]) for i in range(14)]),row(caps),row([G_(x,y,.105) for x,y in GKN]),row([G_(x,y,.096+.386) for x,y in GKN]),row([P(U(FX0+FIELD*(i+.5),614,SZ)[0],U(0,614,SZ)[1],SZ) for i in range(12)]),row(g_('PICKS')),f2(806),f2(446)))
 print({n:os.path.getsize(OUT+'/'+n)//1000 for n in sorted(os.listdir(OUT))})
