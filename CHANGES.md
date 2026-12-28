@@ -1,7 +1,9 @@
 # Changes
 
 ## Unreleased
-- [minor] HOLD: a pattern goes on when you let go of the keys, until you strike the next chord. A key you still hold stays in it
+
+## 1.4
+- HOLD: a pattern goes on when you let go of the keys, until you strike the next chord. A key you still hold stays in it
 - The sustain pedal holds a pattern with its whole chord. Before, the chord lost its notes one by one as the fingers left the keys
 
 ## 1.3
