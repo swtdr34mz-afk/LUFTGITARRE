@@ -1,6 +1,8 @@
 # Changes
 
 ## Unreleased
+
+## 1.3
 - New switch LOW KEYS: turn it off and the guitar ignores every key below E1, so they are free for your own triggers. No pattern starts by itself any more, the buttons on the panel still work
 
 ## 1.2
