@@ -1,6 +1,7 @@
 # Changes
 
 ## Unreleased
+- New switch LOW KEYS: turn it off and the guitar ignores every key below E1, so they are free for your own triggers. No pattern starts by itself any more, the buttons on the panel still work
 
 ## 1.2
 - The pattern ELEVATOR is made of harmonics, so it takes a break too until those are finished. Where a project or GLASS HOTEL used it, WET ASPHALT plays

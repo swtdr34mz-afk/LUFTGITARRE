@@ -14,7 +14,7 @@ juce::String lgp::shownAs(int p, float v)
     if (p == SHAPE) return lg::SHAPES[juce::jlimit(0, lg::NSHAPE - 1, i)].name;
     if (p == SPEED) { const char *n[] = { "HALF TIME", "NORMAL", "DOUBLE TIME" }; return n[juce::jlimit(0, 2, i)]; }
     if (p == SLOT) return juce::String(i + 1);
-    if (p == PATTERN || p == TWICE || p == SOLO || p == MPE || p == SPREAD || p == SLIDE) return v > .5f ? "ON" : "OFF";
+    if (p == PATTERN || p == TWICE || p == SOLO || p == MPE || p == SPREAD || p == SLIDE || p == LOWKEYS) return v > .5f ? "ON" : "OFF";
     if (p == VOL) return (v > .05f ? "+" : "") + juce::String(v, 1) + " dB";
     if (p == FRET) return i == 0 ? juce::String("OPEN STRINGS") : juce::String(i);
     if (p == BASS || p == MID || p == TREBLE) { const float d = juce::roundToInt((v - .5f) * 100) * .1f; return (d > .04f ? "+" : "") + juce::String(d, 1); }
@@ -82,7 +82,8 @@ void GuitarProcessor::processBlock(juce::AudioBuffer<float> &buf, juce::MidiBuff
             else { const auto k = (juce::int64)readAt; while (wrote <= k + TAP) more(); const double f = (readAt - (double)k) * PHASE; const int p = (int)f; const float w = (float)(f - p); const float *a = &sincs[(size_t)(p * TAP)], *b = p < PHASE ? a + TAP : a; x = y = 0; for (int t = 0; t < TAP; t++) { const float c = a[t] + w * (b[t] - a[t]); const auto q = (size_t)((k + t) & (RING - 1)); x += c * ring[0][q]; y += c * ring[1][q]; } readAt += stepBy; }
             vol += (to - vol) * kv; x *= vol; y *= vol; guard.run(x, y); auto safe = [](float v) { return v > .9f ? .9f + .07f * std::tanh((v - .9f) / .07f) : v < -.9f ? -.9f + .07f * std::tanh((v + .9f) / .07f) : v; }; x = safe(x); y = safe(y); if (r != nullptr) { l[i] = x; r[i] = y; } else l[i] = .5f * (x + y); } };
     clicked.clear(); { const juce::SpinLock::ScopedTryLockType t(clickLock); if (t.isLocked()) clicked.swapWith(clicks); } for (const auto meta : clicked) handle(meta.getMessage());
-    int pos = 0; for (const auto meta : midi) { const int at = juce::jlimit(0, n, meta.samplePosition); if (at > pos) { out(pos, at); pos = at; } if (meta.numBytes > 3) continue; const auto m = meta.getMessage(); if (!midiLearn.handle(m, *this, value(MPE) > .5f && m.getChannel() > 1)) handle(m); }
+    int pos = 0; for (const auto meta : midi) { const int at = juce::jlimit(0, n, meta.samplePosition); if (at > pos) { out(pos, at); pos = at; } if (meta.numBytes > 3) continue; const auto m = meta.getMessage(); if (m.isNoteOn() && m.getNoteNumber() < lg::K_END && value(LOWKEYS) < .5f) continue;      /* LOW KEYS off: everything below E1 belongs to the player (letting go still counts, nothing hangs) */
+        if (!midiLearn.handle(m, *this, value(MPE) > .5f && m.getChannel() > 1)) handle(m); }
     if (pos < n) out(pos, n); for (int ch = 2; ch < buf.getNumChannels(); ch++) buf.clear(ch, 0, n);
 }
 void GuitarProcessor::setCurrentProgram(int i)

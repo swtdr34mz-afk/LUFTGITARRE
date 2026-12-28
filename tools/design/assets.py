@@ -5,7 +5,7 @@ import sys,os,math,re,numpy as np,cv2,OpenEXR
 from PIL import Image,ImageDraw,ImageFont
 D,OUT=sys.argv[1],sys.argv[2]; K=float(sys.argv[3]) if len(sys.argv)>3 else 2.; H_=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H_); import maps as Q; F=H_+'/fonts/'; W,H=round(1500*K),round(960*K); S=3 if K<1.5 else 2; k=S*K; os.makedirs(OUT,exist_ok=True)
 load=lambda n:OpenEXR.File(f'{D}/{n}.exr').channels()['RGBA'].pixels.astype('f4')
-src=open(H_+'/scene.py').read(); g_=lambda n:eval(re.search(r'\b'+n+r'=(\([^)]*\)|\[[^\]]*\]|[\d.]+)',src)[1]); KX=[112+172*i for i in range(7)]; KY=g_('KY'); STRIP=g_('STRIP'); GKN=g_('GKN'); FIELD,FX0,SZ,PZ,SKIRT=[g_(n) for n in('FIELD','FX0','SZ','PZ','SKIRT')]; LAMPY=(744,782,820,858)
+src=open(H_+'/scene.py').read(); g_=lambda n:eval(re.search(r'\b'+n+r'=(\([^)]*\)|\[[^\]]*\]|[\d.]+)',src)[1]); KX=[112+172*i for i in range(7)]; KY=g_('KY'); STRIP=g_('STRIP'); GKN=g_('GKN'); FIELD,FX0,SZ,PZ,SKIRT=[g_(n) for n in('FIELD','FX0','SZ','PZ','SKIRT')]; LAMPY=(744,773,802,831,860)
 T,DIST=math.radians(13),34.; ct,s_=math.cos(T),math.sin(T)
 def U(px,py,h=0.): a,b=(px-750)/(100*DIST),(480-py)/(100*DIST); d=(a,s_+b*ct,-ct+b*s_); t=(h-ct*DIST)/d[2]; return a*t,-s_*DIST+d[1]*t
 def P(x,y,h): v=(x,y+s_*DIST,h-ct*DIST); dep=v[1]*s_-v[2]*ct; return 750+100*DIST*x/dep,480-100*DIST*(v[1]*ct+v[2]*s_)/dep
@@ -34,7 +34,7 @@ for i,t in enumerate(NAMES): x,y=U(KX[i%7],KY[i//7],PZ); a,b=P(x,y,PZ+.010+.80*.
 for (x,y),t in zip(GKN,('VOLUME','TONE','MUTE')): a,b=G_(x,y,.096+.386); put(cap,a,b,t,10.2,.2,'m',32)
 LOW=('OPEN','MUTE','','','DEAD','SLIDE','RING','STOP','DOWN','UP','KNOCK','SCRATCH'); KEYS=('C0','C#0','','','E0','F0','F#0','G0','G#0','A0','A#0','B0')
 for i in range(12): x,_=U(FX0+FIELD*(i+.5),614,SZ); y=U(0,614,SZ)[1]; a,b=P(x,y,SZ+.007); put(pearl,a,b-5.6,LOW[i],16,.9,'m',84); put(pearl,a,b+10.4,KEYS[i],11.5,.6)
-for y,t in zip(LAMPY,('DOUBLE','SOLO','MPE','SPREAD')): put(foil,1281,y,t,16.5,1.4,'l')
+for y,t in zip(LAMPY,('DOUBLE','SOLO','MPE','SPREAD','LOW KEYS')): put(foil,1281,y,t,16.5,1.4,'l')
 tag=Image.open(H_+'/../../res/swtdr34mz-tag.png').convert('RGBA').split()[3]; w=int(196*k); tag=tag.resize((w,int(tag.height*w/tag.width)),Image.LANCZOS); foil.paste(tag,(int(1350*k-w/2),int(908*k-tag.height/2)))
 foil,pearl,cap=down(foil),down(pearl),down(cap)
 def write(z,lit):
