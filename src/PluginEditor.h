@@ -105,7 +105,7 @@ public:
     GuitarProcessor &proc; juce::Typeface::Ptr face;
     juce::OwnedArray<Control> controls; juce::OwnedArray<Pad> pads; juce::OwnedArray<Lamp> lamps; juce::OwnedArray<Words> words; Stage stage; Steps steps;
     Coffee kofi; Help help { "luftgitarre" };
-    enum { BLOCK = 0, PICK = 12, STEP = 17, LAMP = 49, DIAL = 54, PIECES = 68 };
+    enum { BLOCK = 0, PICK = 12, STEP = 17, LAMP = 49, DIAL = 55, PIECES = 69 };
     struct Look { juce::Image dark, piece[PIECES]; double px = 0; };
     static juce::Rectangle<int> place(int piece);      /* what is cut out of the lit picture */
     void shine(juce::Graphics &, const juce::Component &, int piece, float opacity) const;

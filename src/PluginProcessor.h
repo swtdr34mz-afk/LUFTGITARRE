@@ -9,9 +9,9 @@
 #include "SwtdTuning.h"
 
 namespace lgp {
-enum Param { ART, PICKUP, VOL, TONE, MUTE, FRET, NOISE, VIB, HUMAN, SWING, COMP, DRIVE, GAIN, BASS, MID, TREBLE, CHORUS, DELAY, HALL, PATTERN, SLOT, S1, S2, S3, S4, SHAPE, SPEED, TWICE, SOLO, MPE, SPREAD, SLIDE, LOWKEYS, NPARAM };
+enum Param { ART, PICKUP, VOL, TONE, MUTE, FRET, NOISE, VIB, HUMAN, SWING, COMP, DRIVE, GAIN, BASS, MID, TREBLE, CHORUS, DELAY, HALL, PATTERN, SLOT, S1, S2, S3, S4, SHAPE, SPEED, TWICE, SOLO, MPE, SPREAD, SLIDE, LOWKEYS, HOLD, NPARAM };
 juce::String shownAs(int param, float value);
-inline bool ofTheSound(int p) { return p != VOL && p != MPE && p != SLIDE && p != LOWKEYS; }
+inline bool ofTheSound(int p) { return p != VOL && p != MPE && p != SLIDE && p != LOWKEYS && p != HOLD; }
 inline bool isChoice(int p) { return p <= PICKUP || p >= PATTERN; }
 struct Def { const char *id, *name; float lo, hi, def; };
 inline const Def DEF[NPARAM] = {
@@ -20,7 +20,7 @@ inline const Def DEF[NPARAM] = {
     { "comp", "SQUEEZE", 0, 1, 0 }, { "drive", "DRIVE", 0, 1, 0 }, { "gain", "GAIN", 0, 1, .2f }, { "bass", "BASS", 0, 1, .5f }, { "mid", "MIDDLE", 0, 1, .5f }, { "treble", "TREBLE", 0, 1, .5f },
     { "chorus", "CHORUS", 0, 1, 0 }, { "delay", "DELAY", 0, 1, 0 }, { "hall", "HALL", 0, 1, .2f },
     { "pattern", "PATTERN", 0, 1, 0 }, { "slot", "PATTERN KEY", 0, 3, 0 }, { "slot1", "PATTERN 1", 0, lg::NPAT - 1, 0 }, { "slot2", "PATTERN 2", 0, lg::NPAT - 1, 1 }, { "slot3", "PATTERN 3", 0, lg::NPAT - 1, 3 }, { "slot4", "PATTERN 4", 0, lg::NPAT - 1, 6 },
-    { "shape", "ONE KEY", 0, lg::NSHAPE - 1, 0 }, { "speed", "SPEED", 0, 2, 1 }, { "double", "DOUBLE", 0, 1, 0 }, { "solo", "SOLO", 0, 1, 0 }, { "mpe", "MPE", 0, 1, 0 }, { "spread", "SPREAD", 0, 1, 0 }, { "slide", "SLIDE", 0, 1, 0 }, { "lowkeys", "LOW KEYS", 0, 1, 1 } };
+    { "shape", "ONE KEY", 0, lg::NSHAPE - 1, 0 }, { "speed", "SPEED", 0, 2, 1 }, { "double", "DOUBLE", 0, 1, 0 }, { "solo", "SOLO", 0, 1, 0 }, { "mpe", "MPE", 0, 1, 0 }, { "spread", "SPREAD", 0, 1, 0 }, { "slide", "SLIDE", 0, 1, 0 }, { "lowkeys", "LOW KEYS", 0, 1, 1 }, { "hold", "HOLD", 0, 1, 0 } };
 struct Set { int p; float v; };
 struct Preset { const char *name; std::vector<Set> set; };
 inline const std::vector<Preset> &presets()
