@@ -11,7 +11,7 @@
 - Schalter aus = alle Tasten unter E1 aus der DAW werden ueberhoert (`processBlock`), Knoepfe am Panel gehen weiter. Gehoert zum Projekt, nicht zum Sound (`ofTheSound`).
 
 ## HOLD (gleich wie in MOLLOCH)
-- Lampe neben SPREAD, auch Pedal und F#0: ein Muster laeuft nach dem Loslassen weiter; die naechste neue Taste macht den neuen Akkord aus allem, was in dem Moment gedrueckt ist (`Band::keep`, `Key::in`).
+- Lampe rechts neben LOW KEYS, auch Pedal und F#0: ein Muster laeuft nach dem Loslassen weiter; die naechste neue Taste macht den neuen Akkord aus allem, was in dem Moment gedrueckt ist (`Band::keep`, `Key::in`).
   Finger, die den alten Akkord bis 160 ms zu spaet verlassen, nehmen ihn mit. Stoppt der Song, stoppt HOLD. Gehoert zum Projekt, nicht zum Sound.
 - Die Lampe ist im fertigen Bild (`res/gui/panel.jpg`, `lit.jpg`) eingesetzt; beim naechsten vollen Rendern macht das `assets.py` (`onemore`).
 

@@ -35,7 +35,7 @@ for (x,y),t in zip(GKN,('VOLUME','TONE','MUTE')): a,b=G_(x,y,.096+.386); put(cap
 LOW=('OPEN','MUTE','','','DEAD','SLIDE','RING','STOP','DOWN','UP','KNOCK','SCRATCH'); KEYS=('C0','C#0','','','E0','F0','F#0','G0','G#0','A0','A#0','B0')
 for i in range(12): x,_=U(FX0+FIELD*(i+.5),614,SZ); y=U(0,614,SZ)[1]; a,b=P(x,y,SZ+.007); put(pearl,a,b-5.6,LOW[i],16,.9,'m',84); put(pearl,a,b+10.4,KEYS[i],11.5,.6)
 for y,t in zip(LAMPY,('DOUBLE','SOLO','MPE','SPREAD','LOW KEYS')): put(foil,1281,y,t,16.5,1.4,'l')
-HOLD=(1382,831); put(foil,HOLD[0]+18,HOLD[1],'HOLD',16.5,1.4,'l')
+HOLD=(1389,860); put(foil,HOLD[0]+19,HOLD[1],'HOLD',16.5,1.4,'l')
 tag=Image.open(H_+'/../../res/swtdr34mz-tag.png').convert('RGBA').split()[3]; w=int(196*k); tag=tag.resize((w,int(tag.height*w/tag.width)),Image.LANCZOS); foil.paste(tag,(int(1350*k-w/2),int(908*k-tag.height/2)))
 foil,pearl,cap=down(foil),down(pearl),down(cap)
 def write(z,lit):
@@ -51,8 +51,8 @@ def behind(i=0):
     z=np.zeros((H,W,3),'f4'); a,b=slice(round(SY0*K),round((SY0+SH)*K)),slice(round(SX0*K),W); d=cv2.resize(smoke[i],(b.stop-b.start,a.stop-a.start),interpolation=cv2.INTER_CUBIC); z[a,b]=np.clip(d,0,1.2)[...,None]*light(yy[a,b]/K,xx[a,b]/K); return z*.62
 def calm(z,x0=841,y0=100,x1=892,y1=112):      # a stray reflex on the horn: the lacquer above and below it goes on
     a,b,c,d=(round(v*K) for v in(y0,y1,x0,x1)); t=np.linspace(0,1,b-a,dtype='f4')[:,None,None]; up,lo=z[a-int(2*K):a,c:d].mean(0)[None],z[b:b+int(2*K),c:d].mean(0)[None]; z=z.copy(); z[a:b,c:d]=up*(1-t)+lo*t; return z
-def onemore(z):      # HOLD came later than the scene: its lamp is the one of SPREAD once more
-    r=13; a=[slice(round((v-r)*K),round((v-r)*K)+round(2*r*K)) for v in (831,1262,HOLD[1],HOLD[0])]; y,x=np.mgrid[-1:1:(a[0].stop-a[0].start)*1j,-1:1:(a[1].stop-a[1].start)*1j]; m=(1-Q.st(.62,.98,np.hypot(x,y)))[...,None].astype('f4'); z=z.copy(); z[a[2],a[3]]=z[a[2],a[3]]*(1-m)+z[a[0],a[1]]*m; return z
+def onemore(z):      # HOLD came later than the scene: its lamp is the one of LOW KEYS once more
+    r=13; a=[slice(round((v-r)*K),round((v-r)*K)+round(2*r*K)) for v in (860,1262,HOLD[1],HOLD[0])]; y,x=np.mgrid[-1:1:(a[0].stop-a[0].start)*1j,-1:1:(a[1].stop-a[1].start)*1j]; m=(1-Q.st(.62,.98,np.hypot(x,y)))[...,None].astype('f4'); z=z.copy(); z[a[2],a[3]]=z[a[2],a[3]]*(1-m)+z[a[0],a[1]]*m; return z
 def picture(n,lit):
     q=load(n); z,a=onemore(calm(q[...,:3])),np.clip(q[...,3:],0,1); z=write(z,lit); return z,a
 z,a=picture('dark',False); bl=bloom(z); full=show(z+behind(0)*(1-a),bl,vig)+grain; bare=show(z,bl,vig)+grain; save(full,'whole.jpg'); save(bare,'panel.jpg'); g=1-a[...,0]; g[round(SH*K):]=0; save(g[:round(SH*K)],'ground.png')

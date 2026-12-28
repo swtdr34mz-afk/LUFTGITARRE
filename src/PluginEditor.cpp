@@ -15,7 +15,7 @@ const Colour MINT(0xff8cffd2), INK(0xffd2ffec), GOLD(0xffdcbc7c), PRINT(0xff4a33
 constexpr int rowK[14] = { FRET, NOISE, VIB, HUMAN, SWING, COMP, DRIVE, GAIN, BASS, MID, TREBLE, CHORUS, DELAY, HALL };
 const juce::Rectangle<int> DISPLAY(1239, 671, 222, 42), PREV(1239, 671, 30, 42), NEXT(1431, 671, 30, 42), SAVE(1381, 731, 68, 26), NAME(1269, 671, 162, 42);
 struct Group { const char *name; int from, to, row; }; constexpr Group GROUPS[] = { { "HAND", 0, 2, 0 }, { "GROOVE", 3, 4, 0 }, { "PEDALS", 5, 6, 0 }, { "AMP", 0, 3, 1 }, { "SPACE", 4, 6, 1 } };
-constexpr float TITLE[2] = { 655, 802 }; constexpr int LAMPX = 1262, LAMPY[5] = { 744, 773, 802, 831, 860 }, HOLDX = 1382; constexpr float FROM = -135, EACH = 15; constexpr int GEMS = 19;
+constexpr float TITLE[2] = { 655, 802 }; constexpr int LAMPX = 1262, LAMPY[5] = { 744, 773, 802, 831, 860 }, HOLDX = 1389; constexpr float FROM = -135, EACH = 15; constexpr int GEMS = 19;
 juce::Point<float> pt(places::At a) { return { a.x, a.y }; }
 const juce::StringArray OCT { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
 juce::String keyName(int n) { return OCT[n % 12] + juce::String(n / 12 - 2); }
@@ -218,7 +218,7 @@ Panel::Panel(GuitarProcessor &p) : proc(p), stage(*this), steps(*this)
     { int i = 0; for (int pr : { VOL, TONE, MUTE }) { knob(pr, pt(places::GKNOB[i]), .5f, i); i++; } } for (int i = 0; i < 14; i++) knob(rowK[i], pt(places::KNOB[i]), 1, i);
     auto pad = [&](Pad::Kind kd, int i, int piece) { auto *q = pads.add(new Pad(*this, kd, i)); q->setBounds(place(piece)); addAndMakeVisible(q); };
     for (int i = 0; i < 5; i++) { pad(Pad::PLAY, i, BLOCK + i); if (!proc.band->ready(i)) pads.getLast()->setVisible(false); } for (int i = 0; i < 7; i++) pad(Pad::LOW, i, BLOCK + 5 + i); pad(Pad::HAND, 0, PICK); for (int i = 0; i < 4; i++) pad(Pad::SLOT, i, PICK + 1 + i);
-    { int i = 0; for (int pr : { TWICE, SOLO, MPE, SPREAD, LOWKEYS }) { auto *a = lamps.add(new Lamp(*this, pr)); a->setBounds(LAMPX - 20, LAMPY[i++] - 14, pr == TWICE || pr == SPREAD ? 118 : pr == LOWKEYS ? 136 : 90, 28); addAndMakeVisible(a); } { auto *a = lamps.add(new Lamp(*this, HOLD)); a->setBounds(HOLDX - 18, LAMPY[3] - 14, 90, 28); addAndMakeVisible(a); } }
+    { int i = 0; for (int pr : { TWICE, SOLO, MPE, SPREAD, LOWKEYS }) { auto *a = lamps.add(new Lamp(*this, pr)); a->setBounds(LAMPX - 20, LAMPY[i++] - 14, pr == TWICE || pr == SPREAD ? 118 : pr == LOWKEYS ? 128 : 90, 28); addAndMakeVisible(a); } { auto *a = lamps.add(new Lamp(*this, HOLD)); a->setBounds(HOLDX - 18, LAMPY[4] - 14, 90, 28); addAndMakeVisible(a); } }
     steps.setBounds(790, 430, 684, 32); addAndMakeVisible(steps);
     for (int i = 0; i < 2; i++) { auto *q = words.add(new Words(*this, i ? SPEED : SHAPE)); q->setBounds(1337, i ? 520 : 480, 142, 28); addAndMakeVisible(q); }
     help.withManual(kManual, "LUFTGITARRE"); help.setBounds(1367, 788, 28, 28); addAndMakeVisible(help); kofi.setBounds(1405, 788, 28, 28); addAndMakeVisible(kofi);
@@ -234,7 +234,7 @@ std::vector<szoom::Section> Panel::sections()
 juce::Rectangle<int> Panel::place(int i)
 {
     auto box = [](places::At a, int w, int h) { return juce::Rectangle<int>(juce::roundToInt(a.x) - w / 2, juce::roundToInt(a.y) - h / 2, w, h); };
-    return i < PICK ? box(places::BLOCK[i], 120, 62) : i < STEP ? box(places::PICK[i - PICK], 124, 126) : i < LAMP ? box({ places::STEP0 + places::STEPX * (float)(i - STEP), places::STEPY }, 20, 28) : i == LAMP + 5 ? box({ (float)HOLDX, (float)LAMPY[3] }, 36, 36) : i < DIAL ? box({ (float)LAMPX, (float)LAMPY[i - LAMP] }, 36, 36) : box(places::KNOB[i - DIAL], 144, 144);
+    return i < PICK ? box(places::BLOCK[i], 120, 62) : i < STEP ? box(places::PICK[i - PICK], 124, 126) : i < LAMP ? box({ places::STEP0 + places::STEPX * (float)(i - STEP), places::STEPY }, 20, 28) : i == LAMP + 5 ? box({ (float)HOLDX, (float)LAMPY[4] }, 36, 36) : i < DIAL ? box({ (float)LAMPX, (float)LAMPY[i - LAMP] }, 36, 36) : box(places::KNOB[i - DIAL], 144, 144);
 }
 void Panel::shine(juce::Graphics &g, const juce::Component &c, int i, float o) const { const auto &im = look().piece[i]; if (o <= 0.004f || !im.isValid()) return; g.setOpacity(juce::jmin(1.0f, o)); g.drawImage(im, (place(i) - c.getPosition()).toFloat()); g.setOpacity(1); }
 void Panel::fit(double s, double near)
