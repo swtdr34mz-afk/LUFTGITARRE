@@ -7,6 +7,9 @@
   Schrift und Helligkeit der zwei Felder in `assets.py` (`LOW`, `KEYS`, `write`), Tooltips und Manual-Zeilen (in 1.0 nachlesen). Das Muster ELEVATOR besteht aus Flageoletts und ist deshalb auch aus:
   `HIDDEN`/`patternFor()` in `dsp/patterns.h`; in GLASS HOTEL war es Slot 4 (Wert 8), jetzt 6.
 
+## LOW KEYS (Nutzerwunsch)
+- Schalter aus = alle Tasten unter E1 aus der DAW werden ueberhoert (`processBlock`), Knoepfe am Panel gehen weiter. Gehoert zum Projekt, nicht zum Sound (`ofTheSound`).
+
 ## Ausklang (Fehler aus 1.0)
 - Nach dem Ende der Aufnahme klingt eine Schleife weiter (`Voice::loop`). `loop.n` muss bei jedem Anschlag auf 0: sonst brach ab dem zweiten langen Ton einer Saite alles
   nach 2,5 s ab. `lg_test` haelt deshalb jede Taste viermal. Tempo des Ausklangs: `Guitarist::dying()` misst es an der Aufnahme.

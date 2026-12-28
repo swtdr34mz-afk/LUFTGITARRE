@@ -64,6 +64,7 @@ static const swtd::ManLine kManual[] = {
     { 'R', "DOUBLE", "Two guitarists play the same thing, one on the left, one on the right. Off: one in the middle." },
     { 'R', "SOLO", "One note at a time, and a key you hold on to binds: hammered on up to four frets away, a slide up to twelve, and back when you let go." },
     { 'R', "MPE", "Every finger bends its own string. Set your keyboard's bend range to 48. (A running pattern stays straight.) Off: one bend of 2 for all." },
+    { 'R', "LOW KEYS", "On: the keys below E1 change the hand and start patterns. Off: the guitar ignores them, so they are free for your own triggers. The buttons on the panel still work." },
     { 'R', "THE DISPLAY", "The sound's name. Click it for the whole list. While you turn a knob it shows the value." },
     { 'R', "SAVE", "Type a name, press Enter: the sound is yours and stays through every update." },
     { 'H', "Good to know", "" },
