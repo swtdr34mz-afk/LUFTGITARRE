@@ -1,6 +1,6 @@
-# LUFTGITARRE - Stand 27.12.2026
+# LUFTGITARRE - Stand 28.12.2026
 
-1.0 ist seit 27.12.2026 draussen. 1.1: lange Toene klingen aus, HARMONIC und TREMOLO abgeschaltet.
+1.0 ist seit 27.12.2026 draussen. 1.1: lange Toene klingen aus, HARMONIC und TREMOLO abgeschaltet. 1.3: LOW KEYS. 1.4: HOLD, das Pedal haelt den ganzen Akkord (PR #5, abgenommen am 28.12.2026).
 
 ## Offen
 - HARMONIC und TREMOLO sollen spaeter richtig gemacht werden (Wunsch des Auftraggebers), bis dahin aus: `Band::ready()` in `dsp/band.h` (`all` = nur fuer Tests),
