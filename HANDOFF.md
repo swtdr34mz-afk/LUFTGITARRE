@@ -1,4 +1,4 @@
-# LUFTGITARRE - Stand 28.12.2026
+# LUFTGITARRE - Stand 30.12.2026
 
 1.0 ist seit 27.12.2026 draussen. 1.1: lange Toene klingen aus, HARMONIC und TREMOLO abgeschaltet. 1.3: LOW KEYS. 1.4: HOLD, das Pedal haelt den ganzen Akkord (PR #5, abgenommen am 28.12.2026).
 
@@ -9,6 +9,10 @@
 
 ## LOW KEYS (Nutzerwunsch)
 - Schalter aus = alle Tasten unter E1 aus der DAW werden ueberhoert (`processBlock`), Knoepfe am Panel gehen weiter. Gehoert zum Projekt, nicht zum Sound (`ofTheSound`).
+
+## SLIDE ueber gehaltenem Klang (1.5, gleich wie in MOLLOCH)
+- `stays()`, `lineKey`, `SPLIT` in `dsp/band.h`, `split()` in `dsp/voice.h`: was Pedal, F#0 oder ein gegriffener Akkord haelt, klingt weiter; der Slide laeuft als Kopie auf eigener Saite, nur er wandert.
+- Zwei Hals-Aufnahmen (Ton 58, 66) endeten mit dem Loslassen der Hand; in `bank.bin` gekuerzt, `lift()` in `bank.py` macht es beim naechsten Bauen selbst.
 
 ## HOLD (gleich wie in MOLLOCH)
 - Lampe rechts neben LOW KEYS, auch Pedal und F#0: ein Muster laeuft nach dem Loslassen weiter; die naechste neue Taste macht den neuen Akkord aus allem, was in dem Moment gedrueckt ist (`Band::keep`, `Key::in`).

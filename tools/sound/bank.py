@@ -64,6 +64,11 @@ def undo(x):
     m=np.abs(H); want=np.clip(1/np.maximum(m,1e-6),10**(-14/20),10**(17/20)); want=np.where(f<72,want[np.searchsorted(f,72)]*(f/72)**1.5,want); want*=1/np.sqrt(1+(f/9000)**10)      # and as a filter that rings nothing forward: minimum phase
     full=np.concatenate([want,want[-2:0:-1]]); c=np.fft.ifft(np.log(np.maximum(full,1e-7))).real; w=np.zeros(n); w[0]=1; w[1:n//2]=2; w[n//2]=1; M=np.exp(np.fft.fft(c*w))[:len(z)]; return np.fft.irfft(np.fft.rfft(x,n)*M,n)[:len(x)]
 rows=[]
+def lift(y,t0=.25):      # where the finger leaves the string (samples), or None: from there it drops far more quickly than a string dies, and it does not come back as a beat does
+    e=np.array([db(rms(y[i:i+2400])) for i in range(0,len(y)-2400,1200)])
+    for j in range(int(t0/.025),len(e)-4):
+        if e[j+4]<e[j]-5 and e[j+4:j+12].max()<e[j]-4.5: return max(0,j*1200-480)
+    return None
 for d,kind in KIND.items():
     for name in ST:
         m,s,o=strokes(d,name)
@@ -72,6 +77,7 @@ for d,kind in KIND.items():
             if short:      # to where the gate shut, or the hand
                 e=np.array([rms(y[i:i+480]) for i in range(0,len(y)-480,480)]); top=e[:12].max(); q=np.where(e<top*10**(-58/20))[0]; q=q[q>12]; L2=(q[0]*480 if len(q) else len(y)); y=y[:L2]; k=int(min(.09*SR,len(y)//3))
             else: k=int(.05*SR)
+            y=y if short or (c:=lift(y,.6)) is None else y[:c]      # (1.5: two of them were shortened in the finished bank)
             n,c=pitch(y[int((.06 if short else .3)*SR):int((.30 if short else 1.4)*SR)],hz(note)*.94,hz(note)*1.06); y[:96]*=np.linspace(0,1,96)**2; y[-k:]*=np.linspace(1,0,k)**2; rows.append(dict(kind=kind,str=s,note=note,soft=soft,rr=rr,y=y,cent=(n-note)*100 if c>.9 else 0.,lv=rms(y[:int(.15*SR)])))
 # ---- dead strings: whole strokes over all six, down (kind 3) and up (4), and the pick along a string (5); where they lie in the file, in seconds
 SCR={3:(.311,1.524,9.706,10.080,11.570,11.923,12.300,13.632,15.506,39.145,39.670,46.659),4:(1.132,9.886,10.987,11.362,12.110,12.840,34.647,36.872,39.341,47.200),5:((24.19,.50),(25.17,.52),(26.07,.54),(27.40,.88),(33.02,.36),(39.88,.55),(30.38,.80))}
