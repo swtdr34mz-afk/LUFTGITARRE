@@ -1,8 +1,10 @@
 # Changes
 
 ## Unreleased
-- [minor] SLIDE over a chord: what the sustain pedal, F#0 or your hand holds rings on when a finger slides out of it. Before, the slide took a note away from the chord. The slide goes on alone, on its own string
-- [minor] Two notes on the neck pickup (A# and F#, and the notes beside them) broke off after a second and a half. They ring out now
+
+## 1.5
+- SLIDE over a chord: what the sustain pedal, F#0 or your hand holds rings on when a finger slides out of it. Before, the slide took a note away from the chord. The slide goes on alone, on its own string
+- Two notes on the neck pickup (A# and F#, and the notes beside them) broke off after a second and a half. They ring out now
 
 ## 1.4
 - HOLD: a pattern goes on when you let go of the keys, until you strike the next chord. A key you still hold stays in it
