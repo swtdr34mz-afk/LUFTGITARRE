@@ -19,6 +19,10 @@
   Finger, die den alten Akkord bis 160 ms zu spaet verlassen, nehmen ihn mit. Stoppt der Song, stoppt HOLD. Gehoert zum Projekt, nicht zum Sound.
 - Die Lampe ist im fertigen Bild (`res/gui/panel.jpg`, `lit.jpg`) eingesetzt; beim naechsten vollen Rendern macht das `assets.py` (`onemore`).
 
+## Umschalttasten (Fehler bis 1.5, Meldung aus den Kommentaren: blieb auf DEAD)
+- `Band::artBase` = wohin die Hand zurueckgeht, `held[]` = gehaltene Tasten, `settle()` rechnet beides aus. Der Parameter ART weiss nichts von den Tasten, deshalb steht
+  die echte Spielart als `hand` im Projekt, und `prepareToPlay` setzt sie nicht zurueck.
+
 ## Ausklang (Fehler aus 1.0)
 - Nach dem Ende der Aufnahme klingt eine Schleife weiter (`Voice::loop`). `loop.n` muss bei jedem Anschlag auf 0: sonst brach ab dem zweiten langen Ton einer Saite alles
   nach 2,5 s ab. `lg_test` haelt deshalb jede Taste viermal. Tempo des Ausklangs: `Guitarist::dying()` misst es an der Aufnahme.
