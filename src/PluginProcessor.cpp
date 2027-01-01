@@ -44,7 +44,7 @@ void GuitarProcessor::prepareToPlay(double sr, int)
     strokes->need(); made = false; band->prepare(&strokes->tank); same = std::abs(sr - 48000.0) < .5; stepBy = 48000.0 / sr; for (auto &r : ring) r.assign(RING, 0.f); wrote = 0; readAt = 0;
     const double cut = juce::jmin(1.0, sr / 48000.0) * .94; sincs.assign((PHASE + 1) * TAP, 0.f);
     for (int p = 0; p <= PHASE; p++) { double sum = 0; for (int t = 0; t < TAP; t++) { const double x = t - (TAP / 2 - 1) - (double)p / PHASE, y = juce::MathConstants<double>::pi * x * cut, w = .5 + .5 * std::cos(juce::MathConstants<double>::pi * juce::jlimit(-1.0, 1.0, x / (TAP / 2))); const double v = (std::abs(y) < 1e-9 ? 1.0 : std::sin(y) / y) * w; sincs[(size_t)(p * TAP + t)] = (float)v; sum += v; } for (int t = 0; t < TAP; t++) sincs[(size_t)(p * TAP + t)] /= (float)sum; }
-    guard.prepare((float)sr, .74f); vol = juce::Decibels::decibelsToGain(value(VOL), -30.0f); artWas = slotWas = -1; asleep = 1 << 20; lowKeys = 0;
+    guard.prepare((float)sr, .74f); vol = juce::Decibels::decibelsToGain(value(VOL), -30.0f); asleep = 1 << 20; lowKeys = 0;
     setLatencySamples((int)(sr * .002) + (same ? 0 : (int)(TAP / 2 / stepBy))); controls();
 }
 void GuitarProcessor::controls()
@@ -94,12 +94,12 @@ void GuitarProcessor::setCurrentProgram(int i)
 }
 void GuitarProcessor::getStateInformation(juce::MemoryBlock &dest)
 {
-    auto st = apvts.copyState(); st.setProperty("uiScale", uiScale, nullptr); st.setProperty("program", program.load(), nullptr); st.setProperty("user", userName(), nullptr); midiLearn.save(st, *this);
+    auto st = apvts.copyState(); st.setProperty("uiScale", uiScale, nullptr); st.setProperty("program", program.load(), nullptr); st.setProperty("user", userName(), nullptr); st.setProperty("hand", hand(), nullptr); midiLearn.save(st, *this);
     if (auto x = st.createXml()) copyXmlToBinary(*x, dest);
 }
 void GuitarProcessor::setStateInformation(const void *data, int size)
 {
-    if (auto x = getXmlFromBinary(data, size)) if (x->hasTagName(apvts.state.getType())) { auto t = juce::ValueTree::fromXml(*x); uiScale = (double)t.getProperty("uiScale", 0.0); program = juce::jlimit(0, getNumPrograms() - 1, (int)t.getProperty("program", 0)); setUserName(t.getProperty("user", "").toString()); midiLearn.load(t, *this); apvts.replaceState(t); }
+    if (auto x = getXmlFromBinary(data, size)) if (x->hasTagName(apvts.state.getType())) { auto t = juce::ValueTree::fromXml(*x); uiScale = (double)t.getProperty("uiScale", 0.0); program = juce::jlimit(0, getNumPrograms() - 1, (int)t.getProperty("program", 0)); setUserName(t.getProperty("user", "").toString()); midiLearn.load(t, *this); apvts.replaceState(t); ask(juce::jlimit(0, lg::NART - 1, (int)t.getProperty("hand", choice(ART)))); }
 }
 juce::AudioProcessorEditor *GuitarProcessor::createEditor() { return new GuitarEditor(*this); }
 juce::AudioProcessor *JUCE_CALLTYPE createPluginFilter() { return new GuitarProcessor(); }

@@ -23,7 +23,7 @@ inline juce::String save(GuitarProcessor &p, juce::String name, const juce::Stri
     name = juce::File::createLegalFileName(name.trim()).trim().substring(0, 24).trimCharactersAtEnd(". ").toUpperCase(); if (name.isEmpty()) return {};
     juce::String n = name; for (int i = 2; n != over && file(n).exists(); i++) n = name + " " + juce::String(i);
     juce::XmlElement x("LUFTGITARRE"); x.setAttribute("format", 1);
-    for (int i = 0; i < lgp::NPARAM; i++) if (lgp::ofTheSound(i)) x.setAttribute(lgp::DEF[i].id, (double)p.value(i));
+    for (int i = 0; i < lgp::NPARAM; i++) if (lgp::ofTheSound(i)) x.setAttribute(lgp::DEF[i].id, i == lgp::ART ? (double)p.hand() : (double)p.value(i));
     if (!folder().createDirectory() || !x.writeTo(file(n))) return {};
     p.setUserName(n); return n;
 }

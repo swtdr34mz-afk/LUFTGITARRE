@@ -63,6 +63,8 @@ public:
     float value(int p) const { return raw[p]->load(); }
     int choice(int p) const { return juce::roundToInt(value(p)); }
     /* a way of playing or a pattern, clicked: also when a low key has switched away from what the parameter says */
+    /* what the hand is set to, by a button, by the host or by a low key that was tapped (the parameter knows nothing of the keys) */
+    int hand() const { const int a = artAsk.load(); return a >= 0 ? a : artWas != choice(lgp::ART) ? choice(lgp::ART) : band->lampBase.load(); }
     void ask(int art) { artAsk = art; } void askSlot(int s) { slotAsk = s; }
     void fromPanel(const juce::MidiMessage &m) { const juce::SpinLock::ScopedLockType l(clickLock); clicks.addEvent(m, 0); }      /* a low key, clicked */
     bool loaded() const { return strokes->ready(); }
@@ -78,7 +80,7 @@ private:
     swtd::Tuning tuning;                                                /* M1CR0 or another MTS-ESP master sets the scale */
     static juce::AudioProcessorValueTreeState::ParameterLayout layout();
     void handle(const juce::MidiMessage &); void more(); void controls();
-    bool made = false; ss::Guard guard; int artWas = -1, slotWas = -1, asleep = 1 << 20; std::atomic<int> artAsk { -1 }, slotAsk { -1 };
+    bool made = false; ss::Guard guard; std::atomic<int> artWas { -1 }; int slotWas = -1, asleep = 1 << 20; std::atomic<int> artAsk { -1 }, slotAsk { -1 };
     /* the guitarists play at 48 kHz; what the host wants is read from their sound with a 32 point filter */
     std::vector<float> ring[2]; juce::int64 wrote = 0; double readAt = 0, stepBy = 1; std::vector<float> sincs; bool same = true; double ppq0 = 0, read0 = 0; bool rolling = false; double bpm = 120;
     juce::SpinLock clickLock; juce::MidiBuffer clicks, clicked; float vol = 1; juce::RangedAudioParameter *params[lgp::NPARAM] {}; std::atomic<float> *raw[lgp::NPARAM] {};
