@@ -1,6 +1,8 @@
 # Changes
 
 ## Unreleased
+
+## 1.6
 - The low keys no longer get stuck on DEAD or MUTE: not when the song stops while you hold one, not when two of them overlap, not when one is struck twice
 - A project, or the audio starting anew, no longer jumps back to the button you clicked last when you have tapped another low key since
 
