@@ -78,3 +78,7 @@
 
 ## Naechste Schritte
 1. Nach dem Release: Karte, Manual, P0RT4L und Discord-Post pruefen. Danach nur noch Meldungen und Wuensche.
+
+## MPE schaltet sich selbst ein (2.1.2027)
+- `src/MpeEar.h` merkt, dass ein MPE-Keyboard spielt (zwei Finger auf eigenen Kanaelen 2 bis 16 mit eigenem Bend, ein dritter Kanal nacheinander, oder RPN 6), `mpeFound()` gibt jedem gehaltenen Ton seinen Kanal. Anlass: Osmose, Lampe aus, Punkt blieb stehen.
+- Von Hand ausgeschaltet bleibt aus (`mpeEar` im Projekt). Projekte von vorher bleiben, wie sie waren. Ein normales Keyboard auf irgendeinem Kanal loest nichts aus. Test: `tools/mpe_ear_test.h`, gleich in LUFTGITARRE, BRUMMBAER, MOLLOCH.
