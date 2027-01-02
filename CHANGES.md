@@ -1,6 +1,7 @@
 # Changes
 
 ## Unreleased
+- [minor] Press a key harder and the finger rocks on the string (aftertouch). With MPE only the string of that key, the others stand still
 
 ## 1.6
 - The low keys no longer get stuck on DEAD or MUTE: not when the song stops while you hold one, not when two of them overlap, not when one is struck twice
