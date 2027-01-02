@@ -100,12 +100,12 @@ void GuitarProcessor::setCurrentProgram(int i)
 }
 void GuitarProcessor::getStateInformation(juce::MemoryBlock &dest)
 {
-    auto st = apvts.copyState(); st.setProperty("uiScale", uiScale, nullptr); st.setProperty("program", program.load(), nullptr); st.setProperty("user", userName(), nullptr); st.setProperty("mpeEar", ear.willing(), nullptr); if (ear.tell) if (auto q = st.getChildWithProperty("id", "mpe"); q.isValid()) q.setProperty("value", 1.0f, nullptr); st.setProperty("hand", hand(), nullptr); midiLearn.save(st, *this);
+    auto st = apvts.copyState(); st.setProperty("uiScale", uiScale, nullptr); st.setProperty("program", program.load(), nullptr); st.setProperty("user", userName(), nullptr); st.setProperty("mpeEar", ear.willing(), nullptr); if (ear.tell) if (auto q = st.getChildWithProperty("id", "mpe"); q.isValid()) q.setProperty("value", 1.0f, nullptr); st.setProperty("hand", hand(), nullptr); midiLearn.save(st, *this); tuning.save(st);
     if (auto x = st.createXml()) copyXmlToBinary(*x, dest);
 }
 void GuitarProcessor::setStateInformation(const void *data, int size)
 {
-    if (auto x = getXmlFromBinary(data, size)) if (x->hasTagName(apvts.state.getType())) { auto t = juce::ValueTree::fromXml(*x); uiScale = (double)t.getProperty("uiScale", 0.0); program = juce::jlimit(0, getNumPrograms() - 1, (int)t.getProperty("program", 0)); setUserName(t.getProperty("user", "").toString()); midiLearn.load(t, *this); ear.begin(); apvts.replaceState(t); ear.end((bool)t.getProperty("mpeEar", false)); ask(juce::jlimit(0, lg::NART - 1, (int)t.getProperty("hand", choice(ART)))); }
+    if (auto x = getXmlFromBinary(data, size)) if (x->hasTagName(apvts.state.getType())) { auto t = juce::ValueTree::fromXml(*x); uiScale = (double)t.getProperty("uiScale", 0.0); program = juce::jlimit(0, getNumPrograms() - 1, (int)t.getProperty("program", 0)); setUserName(t.getProperty("user", "").toString()); midiLearn.load(t, *this); tuning.load(t); ear.begin(); apvts.replaceState(t); ear.end((bool)t.getProperty("mpeEar", false)); ask(juce::jlimit(0, lg::NART - 1, (int)t.getProperty("hand", choice(ART)))); }
 }
 juce::AudioProcessorEditor *GuitarProcessor::createEditor() { return new GuitarEditor(*this); }
 juce::AudioProcessor *JUCE_CALLTYPE createPluginFilter() { return new GuitarProcessor(); }
