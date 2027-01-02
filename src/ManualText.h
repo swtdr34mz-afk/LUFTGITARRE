@@ -72,6 +72,7 @@ static const swtd::ManLine kManual[] = {
     { 'R', "SPREAD", "The notes of a chord stand side by side from left to right, each with its own echo. A note on its own stays in the middle." },
     { 'R', "Bound notes", "In SOLO a held key binds the next one: hammered on, no pick. Without SOLO every key you hold keeps sounding: up to six on the strings, ten more beside them." },
     { 'R', "Where the strings come from", "A real guitar with three single coils, recorded for this plugin note by note: neck pickup, middle pickup, palm mutes, slides from fret to fret, the pick over dead strings and along one. The other pickups and the amp are computed from them." },
+    { 'R', "TUNING (A4)", "440 Hz is the standard. Click ? and then Tuning for 432 Hz or any other concert pitch from 400 to 480 Hz. It's saved with your project. While M1CR0 or another MTS-ESP master runs, the master sets the tuning." },
     { 'P', "LUFTGITARRE by swtdr34mz.", "" },
     { 0, nullptr, nullptr }
 };

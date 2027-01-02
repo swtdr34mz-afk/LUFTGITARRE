@@ -80,7 +80,9 @@ public:
     std::atomic<int> program { 0 };
     juce::AudioProcessorValueTreeState apvts;
 private:
+public:
     swtd::Tuning tuning;                                                /* M1CR0 or another MTS-ESP master sets the scale */
+private:
     static juce::AudioProcessorValueTreeState::ParameterLayout layout();
     void handle(const juce::MidiMessage &); void mpeFound(); void more(); void controls();
     bool made = false; ss::Guard guard; std::atomic<int> artWas { -1 }; int slotWas = -1, asleep = 1 << 20; std::atomic<int> artAsk { -1 }, slotAsk { -1 };
