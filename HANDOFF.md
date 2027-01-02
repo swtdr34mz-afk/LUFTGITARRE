@@ -9,7 +9,7 @@
 
 ## Vibrato durch Druecken (Nutzerwunsch, Osmose)
 - Aftertouch: `Rock` aus MOLLOCH, `press/pd/pdTo` je Kanal in `dsp/voice.h`, `Band::pressAt`. Mit MPE nur die eigene Saite, ohne alle (Kanal 1). Mod-Rad und VIBRATO unveraendert.
-  Testversion (Labels test, hold) vom 2.1.2027: erst nach dem Okay des Auftraggebers freigeben. Danach die Texte zu MPE und VIBRATO im Manual (Homepage) mitziehen.
+  Am 2.1.2027 freigegeben. Auf einem echten Osmose noch nicht geprueft. Texte zu MPE und VIBRATO im Manual (Homepage) ziehen per PR mit Label after-release mit.
 
 ## LOW KEYS (Nutzerwunsch)
 - Schalter aus = alle Tasten unter E1 aus der DAW werden ueberhoert (`processBlock`), Knoepfe am Panel gehen weiter. Gehoert zum Projekt, nicht zum Sound (`ofTheSound`).
